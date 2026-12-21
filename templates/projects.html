@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" href="/static/mark.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<title>Workstation · Projects</title>
+<link rel="stylesheet" href="/static/styles.css">
+<style>
+  .manage-row { display: flex; justify-content: space-between; margin-top: 12px; }
+  button.edit { background: #16a34a; border-color: #16a34a; color: #fff; }
+  button.edit:hover { background: #22c55e; }
+  button.danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+  button.danger:hover { background: #ef4444; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 16px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .card-top { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
+  .title { font-weight: 600; font-size: 16px; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .badge.Active { background: rgba(34,197,94,.15); color: var(--active); }
+  .badge.Paused { background: rgba(234,179,8,.15); color: var(--paused); }
+  .badge.Done   { background: rgba(100,116,139,.2); color: var(--muted); }
+  .next { font-size: 13px; color: var(--muted); line-height: 1.4; min-height: 36px; }
+  .path { font-size: 11px; color: #5f6678; font-family: ui-monospace, monospace; word-break: break-all; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  dialog { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 20px; width: 420px; }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  label { display: block; font-size: 12px; color: var(--muted); margin-top: 12px; }
+  input, select { width: 100%; padding: 8px; margin-top: 4px; background: var(--bg); color: var(--text);
+                  border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+  .dialog-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+</style>
+</head>
+<body>
+  __NAV__
+  <header>
+    <h1>Projects</h1>
+    <button class="primary" onclick="openModal()">+ New Project</button>
+  </header>
+  <div id="grid" class="grid"></div>
+
+  <dialog id="modal">
+    <form method="dialog" id="form">
+      <h3 style="margin:0 0 8px">Project Details</h3>
+      <input type="hidden" id="editIndex">
+      <label>Project Name <input id="name" required></label>
+      <label>Status
+        <select id="status"><option>Active</option><option>Paused</option><option>Done</option></select>
+      </label>
+      <label>Next Action <input id="next_step" placeholder="Where did you leave off?"></label>
+      <label>Local Folder Path <input id="path" required placeholder="/Users/yourname/Projects/my-project"></label>
+      <label>Obsidian URI (optional) <input id="obsidian_uri" placeholder="obsidian://open?vault=...&file=..."></label>
+      <div class="dialog-btns">
+        <button type="button" onclick="modal.close()">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+<script src="/static/api.js"></script>
+<script src="/static/projects.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+let projects = [];
+const grid = document.getElementById("grid");
+const modal = document.getElementById("modal");
+
+async function load() {
+  const res = await request("/api/projects");
+  projects = await res.json();
+  render();
+}
+
+function render() {
+  grid.innerHTML = projects.map((p, i) => `
+    <div class="card">
+      <div class="card-top">
+        <div class="title">${escapeHtml(p.name)}</div>
+        <span class="badge ${p.status}">${p.status}</span>
+      </div>
+      <div class="next">${escapeHtml(p.next_step || "No next step set")}</div>
+      <div class="path">${escapeHtml(p.path)}</div>
+      <div class="actions">
+        <button onclick="openTarget('finder', ${i})">Finder</button>
+        <button onclick="openTarget('vscode', ${i})">VS Code</button>
+        <button onclick="openTarget('terminal', ${i})">Terminal</button>
+        ${p.obsidian_uri ? `<button onclick="openTarget('obsidian', ${i})">Obsidian</button>` : ""}
+      </div>
+      <div class="manage-row">
+        <button class="edit" onclick="openModal(${i})">Edit</button>
+        <button class="danger" onclick="del(${i})">✕</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+async function openTarget(app, i) {
+  await request("/api/open", {method: "POST", body: JSON.stringify({app, index: i})});
+}
+
+function openModal(i = -1) {
+  document.getElementById("editIndex").value = i;
+  const p = i >= 0 ? projects[i] : { name: "", status: "Active", next_step: "", path: "", obsidian_uri: "" };
+  for (const k of ["name", "status", "next_step", "path", "obsidian_uri"]) {
+    document.getElementById(k).value = p[k] || "";
+  }
+  modal.showModal();
+}
+
+document.getElementById("form").addEventListener("submit", async () => {
+  const i = parseInt(document.getElementById("editIndex").value, 10);
+  const val = id => document.getElementById(id).value;
+  const item = {
+    name: val("name"), status: val("status"), next_step: val("next_step"),
+    path: val("path"), obsidian_uri: val("obsidian_uri")
+  };
+  if (i >= 0) projects[i] = item; else projects.unshift(item);
+  await save();
+});
+
+async function del(i) {
+  if (!confirm(`Remove "${projects[i].name}" from dashboard?`)) return;
+  projects.splice(i, 1);
+  await save();
+}
+
+async function save() {
+  await request("/api/projects", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(projects)
+  });
+  render();
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+load();

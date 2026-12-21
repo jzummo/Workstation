@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+.env*
+config.json
+data/
+/projects.json
+/todos.json
+/timelog.json
+*.bak*
+data-demo/

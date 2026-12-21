@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" href="/static/mark.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<title>Workstation · To-Do List</title>
+<link rel="stylesheet" href="/static/styles.css">
+<style>
+  .panels { max-width: 640px; }
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 22px; }
+  .panel h2 { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
+  .add-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .add-row input { margin-top: 0; }
+  .todo { display: flex; align-items: center; gap: 10px; padding: 9px 4px; border-bottom: 1px solid var(--border); }
+  .todo:last-child { border-bottom: none; }
+  .todo input[type=checkbox] { width: 16px; height: 16px; margin: 0; cursor: pointer; }
+  .todo span { flex: 1; font-size: 14px; word-break: break-word; }
+  .todo.done span { color: var(--muted); text-decoration: line-through; }
+  .todo button { padding: 3px 8px; }
+  .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 12px 0; }
+  .footer-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px;
+                font-size: 12px; color: var(--muted); }
+  button.danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+  button.danger:hover { background: #ef4444; }
+</style>
+</head>
+<body>
+  __NAV__
+  <header><h1>To-Do List</h1></header>
+  <div class="panels">
+    <section class="panel">
+      <h2>Tasks</h2>
+      <form class="add-row" id="todoForm">
+        <input id="todoInput" placeholder="Add a task..." autocomplete="off" required>
+        <button class="primary" type="submit">Add</button>
+      </form>
+      <div id="todos"></div>
+      <div class="footer-row">
+        <span id="todoCount"></span>
+        <button onclick="clearDone()">Clear completed</button>
+      </div>
+    </section>
+  </div>
+
+<script src="/static/api.js"></script>
+<script src="/static/todo.js"></script>
+</body>
+</html>

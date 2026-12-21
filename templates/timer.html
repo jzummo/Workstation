@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" href="/static/mark.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<title>Workstation · Timer</title>
+<link rel="stylesheet" href="/static/styles.css">
+<style>
+  .panel { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 22px; margin-bottom: 16px; }
+  .panel h2 { margin: 0 0 16px; font-size: 16px; font-weight: 600; }
+  .clock { font-size: 72px; font-weight: 600; text-align: center; margin: 8px 0 4px;
+           font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+  .clock.on { color: #4ade80; }
+  .sub { text-align: center; font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+  .big { display: block; margin: 0 auto; min-width: 150px; padding: 11px 18px; font-size: 15px; font-weight: 600; color: #fff; }
+  .big.start { background: #16a34a; border-color: #16a34a; }
+  .big.start:hover { background: #22c55e; }
+  .big.stop { background: #dc2626; border-color: #dc2626; }
+  .big.stop:hover { background: #ef4444; }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .stat { flex: 1; min-width: 120px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .stat b { display: block; font-size: 20px; font-weight: 600; }
+  .stat span { font-size: 12px; color: var(--muted); }
+  .heat-wrap { overflow-x: auto; padding-bottom: 6px; }
+  .months { display: flex; height: 16px; font-size: 10px; color: var(--muted); margin-left: 28px; }
+  .months div { width: 15px; flex: none; white-space: nowrap; overflow: visible; }
+  .heat-body { display: flex; }
+  .dows { display: grid; grid-template-rows: repeat(7, 12px); gap: 3px; width: 28px; font-size: 10px; color: var(--muted); }
+  .heat { display: grid; grid-template-rows: repeat(7, 12px); grid-auto-flow: column; grid-auto-columns: 12px; gap: 3px; }
+  .cell { width: 12px; height: 12px; border-radius: 2px; background: #1f2430; }
+  .cell.l1 { background: #0e4429; } .cell.l2 { background: #006d32; }
+  .cell.l3 { background: #26a641; } .cell.l4 { background: #39d353; }
+  .cell.future { visibility: hidden; }
+  .legend { display: flex; align-items: center; gap: 4px; justify-content: flex-end; font-size: 11px; color: var(--muted); margin-top: 10px; }
+</style>
+</head>
+<body>
+  __NAV__
+  <header><h1>Timer</h1></header>
+
+  <section class="panel">
+    <div class="clock" id="clock">0:00:00</div>
+    <div class="sub" id="sub">Not running</div>
+    <button class="big start" id="toggle" onclick="toggle()">Start</button>
+  </section>
+
+  <section class="panel">
+    <h2>Productive Time</h2>
+    <div class="stats">
+      <div class="stat"><b id="sToday">-</b><span>Today</span></div>
+      <div class="stat"><b id="sWeek">-</b><span>Last 7 days</span></div>
+      <div class="stat"><b id="sTotal">-</b><span>Past year</span></div>
+    </div>
+    <div class="heat-wrap" id="heatWrap">
+      <div class="months" id="months"></div>
+      <div class="heat-body">
+        <div class="dows"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
+        <div class="heat" id="heat"></div>
+      </div>
+    </div>
+    <div class="legend">Less
+      <div class="cell"></div><div class="cell l1"></div><div class="cell l2"></div><div class="cell l3"></div><div class="cell l4"></div>
+    More</div>
+  </section>
+
+<script src="/static/api.js"></script>
+<script src="/static/timer.js"></script>
+</body>
+</html>
