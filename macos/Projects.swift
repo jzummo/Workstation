@@ -26,8 +26,8 @@ struct Projects: View {
                         .foregroundStyle(.secondary)
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 310), spacing: 16)], spacing: 16) {
-                    ForEach(Array(store.projects.enumerated()), id: \.offset) { i, project in
-                        card(project, i)
+                    ForEach(store.projects.indicesByStatus, id: \.self) { i in
+                        card(store.projects[i], i)
                     }
                 }
             }.padding(30)

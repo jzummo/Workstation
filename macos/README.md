@@ -4,7 +4,7 @@ Run these commands from the root of the clone on macOS with Xcode Command Line T
 
 | Command | Result |
 | --- | --- |
-| `make build` | Compile Swift, render the W icon, and sign and verify `build/Workstation.app` locally. |
+| `make build` | Compile Swift, render the goblin icon, and sign and verify `build/Workstation.app` locally. |
 | `make run` | Build and launch the app from the clone. |
 | `make install` | Build and copy to `/Applications`. For a per-user install use `make install PREFIX="$HOME/Applications"`. |
 | `make test` | Run model and persistence tests using temporary files. |

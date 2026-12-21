@@ -16,6 +16,14 @@ struct ModelTests {
         precondition(projects == saved)
         for status in Status.allCases { precondition(status.next.next.next == status) }
 
+        var cards = [Status.complete, .paused, .active, .paused, .active].map { Project(status: $0) }
+        precondition(cards.indicesByStatus == [2, 4, 1, 3, 0])
+        let first = cards.indicesByStatus[0]
+        cards[first].status = .paused
+        precondition(cards.indicesByStatus == [4, 1, 2, 3, 0])
+        precondition(cards[0].status == .complete)
+        precondition([Project]().indicesByStatus.isEmpty)
+
         var project = Project(name: "Sample", path: "/tmp/A & B + #")
         let parts = URLComponents(url: project.claudeURL, resolvingAgainstBaseURL: false)
         precondition(parts?.queryItems?.first?.value == project.path)

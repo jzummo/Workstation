@@ -1,4 +1,4 @@
-# <img src="static/mark.svg" width="32" alt=""> Workstation
+# <img src="static/goblin.png" width="32" alt=""> Workstation
 
 [![Tests](https://github.com/jzummo/Workstation/actions/workflows/tests.yml/badge.svg)](https://github.com/jzummo/Workstation/actions/workflows/tests.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-238636)](LICENSE)

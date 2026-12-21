@@ -12,6 +12,15 @@ enum Status: String, Codable, CaseIterable {
     }
 }
 
+extension Array where Element == Project {
+    // Keep the original indices for card actions and preserve order within each status.
+    var indicesByStatus: [Int] {
+        Status.allCases.flatMap { status in
+            indices.filter { self[$0].status == status }
+        }
+    }
+}
+
 struct Project: Codable, Equatable {
     var name = ""
     var status = Status.active

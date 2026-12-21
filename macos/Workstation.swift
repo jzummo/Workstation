@@ -83,8 +83,15 @@ enum SectionName: String, CaseIterable {
     }
 }
 
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
+}
+
 @main
 struct Workstation: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
+    @StateObject private var widget = DesktopWidget()
+    @Environment(\.openWindow) private var openWindow
     @StateObject private var store = Workspace()
     @LocalState private var tab = SectionName.projects
 
@@ -112,6 +119,13 @@ struct Workstation: App {
                     }.pickerStyle(.segmented).labelStyle(.titleAndIcon).labelsHidden().frame(width: 360)
                 }
             }
+            .onAppear {
+                widget.configure(store: store) { section in
+                    tab = section
+                    openWindow(id: "main")
+                    NSApp.activate(ignoringOtherApps: true)
+                }
+            }
             .environmentObject(store)
             .preferredColorScheme(.dark)
             .alert("Workstation", isPresented: Binding(get: { store.error != nil },
@@ -125,6 +139,9 @@ struct Workstation: App {
                 Button("Timer") { tab = .timer }.keyboardShortcut("2")
                 Button("To-Do List") { tab = .todo }.keyboardShortcut("3")
                 Divider()
+                Button(widget.visible ? "Hide Desktop Widget" : "Show Desktop Widget") {
+                    widget.toggle()
+                }.keyboardShortcut("d", modifiers: [.command, .shift])
                 Button("Show Data Folder") {
                     try? FileManager.default.createDirectory(at: store.files.folder, withIntermediateDirectories: true)
                     NSWorkspace.shared.open(store.files.folder)

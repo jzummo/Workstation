@@ -19,7 +19,8 @@ for (size, standard, retina) in [(16,"icp4","ic11"), (32,"icp5","ic12"),
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: bitmap)
         let width = CGFloat(pixels)
         let rect = NSRect(x: 0, y: 0, width: width, height: width)
-        image.draw(in: rect.insetBy(dx: width * 0.09, dy: width * 0.09))
+        NSGraphicsContext.current?.imageInterpolation = .high
+        image.draw(in: rect)
         NSGraphicsContext.restoreGraphicsState()
         let png = bitmap.representation(using: .png, properties: [:])!
         icons.append(chunk(scale == 1 ? standard : retina, png))
