@@ -17,6 +17,8 @@
   .card-top { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
   .title { font-weight: 600; font-size: 16px; }
   .badge { font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .badge:hover, .badge:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+  .badge:disabled { cursor: wait; opacity: .65; }
   .badge.Active { background: rgba(34,197,94,.15); color: var(--active); }
   .badge.Paused { background: rgba(234,179,8,.15); color: var(--paused); }
   .badge.Done   { background: rgba(100,116,139,.2); color: var(--muted); }
@@ -45,7 +47,7 @@
       <input type="hidden" id="editIndex">
       <label>Project Name <input id="name" required></label>
       <label>Status
-        <select id="status"><option>Active</option><option>Paused</option><option>Done</option></select>
+        <select id="status"><option>Active</option><option>Paused</option><option value="Done">Complete</option></select>
       </label>
       <label>Next Action <input id="next_step" placeholder="Where did you leave off?"></label>
       <label>Local Folder Path <input id="path" required placeholder="/Users/yourname/Projects/my-project"></label>

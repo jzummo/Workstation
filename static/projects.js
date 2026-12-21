@@ -13,7 +13,10 @@ function render() {
     <div class="card">
       <div class="card-top">
         <div class="title">${escapeHtml(p.name)}</div>
-        <span class="badge ${p.status}">${p.status}</span>
+        <button type="button" class="badge ${p.status}"
+          title="Change to ${statusLabel(nextStatus(p.status))}"
+          aria-label="${escapeHtml(p.name)}: ${statusLabel(p.status)}. Change to ${statusLabel(nextStatus(p.status))}"
+          onclick="cycleStatus(${i}, this)">${statusLabel(p.status)}</button>
       </div>
       <div class="next">${escapeHtml(p.next_step || "No next step set")}</div>
       <div class="path">${escapeHtml(p.path)}</div>
@@ -29,6 +32,30 @@ function render() {
       </div>
     </div>
   `).join("");
+}
+
+function statusLabel(status) {
+  return status === "Done" ? "Complete" : status;
+}
+
+function nextStatus(status) {
+  return {Active: "Paused", Paused: "Done", Done: "Active"}[status] || "Active";
+}
+
+async function cycleStatus(i, button) {
+  button.disabled = true;
+  const project = projects[i];
+  const previous = project.status;
+  project.status = nextStatus(previous);
+  try {
+    await save();
+    grid.querySelectorAll(".badge")[i]?.focus({preventScroll: true});
+  } catch (error) {
+    project.status = previous;
+    button.disabled = false;
+    button.focus();
+    alert("Could not save the status. Check the dashboard server and try again.");
+  }
 }
 
 async function openTarget(app, i) {

@@ -25,7 +25,7 @@ Keep Terminal open while you work. Press **Ctrl+C** to shut down the server. Sto
 
 ## A typical session
 
-1. **Projects** — Open a folder in Finder, VS Code or Terminal. Add an optional `obsidian://open?...` link to jump to notes.
+1. **Projects** — Click a status badge to cycle through **Active → Paused → Complete → Active**. Each click saves immediately. Open a folder in Finder, VS Code or Terminal. Add an optional `obsidian://open?...` link to jump to notes.
 2. **Timer** — Start a session and stop it when you finish. Sessions that cross midnight count toward both days.
 3. **To-Do List** — Check off finished tasks, then update the project's next action before switching context.
 
@@ -48,7 +48,7 @@ python3 dashboard.py --data-dir data-demo
 
 Install [Übersicht](https://tracesof.net/uebersicht/) and run `sh widget/install.sh`. If you use a custom widgets folder, pass its quoted path as the first argument. The installer leaves an existing Workstation widget untouched.
 
-Keep the server running. The widget checks the local API every second for active projects, open tasks and today's timer. You can launch tools, complete tasks and control the timer from your desktop.
+Keep the server running. The widget checks the local API every second for all projects, open tasks and today's timer. Click a project’s status badge to cycle through Active, Paused and Complete. You can launch tools, complete tasks and control the timer from your desktop.
 
 ## Data and privacy
 

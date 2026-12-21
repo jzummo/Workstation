@@ -139,11 +139,14 @@ const badgeStyle = (status) => {
   };
   const c = colors[status] || colors.Active;
   return {
+    cursor: "pointer",
+    border: "none",
+    flexShrink: 0,
     background: c.bg,
     color: c.fg,
     fontSize: "10px",
     fontWeight: 600,
-    padding: "2px 6px",
+    padding: "5px 8px",
     borderRadius: "99px",
     textTransform: "uppercase",
   };
@@ -158,6 +161,18 @@ const openTerminal = (p) => run(`open -a "Terminal" ${shQuote(p)}`);
 const openObsidian = (uri) => run(`open ${shQuote(uri)}`);
 const post = (path, body) =>
   run(`curl -fsS -H 'X-Workstation: 1' -X POST ${body !== undefined ? `-H 'Content-Type: application/json' -d ${shQuote(JSON.stringify(body))} ` : ""}${API}${path}`);
+const nextStatus = { Active: "Paused", Paused: "Done", Done: "Active" };
+const statusLabel = (status) => status === "Done" ? "Complete" : status;
+
+const cycleStatus = async (project, index) => {
+  // Read current data so a widget refresh delay doesn't undo browser edits.
+  const current = JSON.parse(await run(`curl -fsS --max-time 3 ${API}/api/projects`));
+  const target = current[index];
+  if (!target || target.name !== project.name || target.path !== project.path) return;
+  target.status = nextStatus[target.status] || "Active";
+  await post("/api/projects", current);
+};
+
 const startTimer = () => post("/api/timer/start");
 const stopTimer = () => post("/api/timer/stop");
 const completeTodo = (todos, i) =>
@@ -205,8 +220,6 @@ export const render = ({ output, error }) => {
     );
   }
 
-  const visible = projects.filter((p) => p.status !== "Done" && p.status !== "Paused");
-
   return (
     <div style={styles.panel}>
       <div style={styles.header}>
@@ -216,14 +229,22 @@ export const render = ({ output, error }) => {
         </button>
       </div>
 
-      {visible.length === 0 ? (
-        <div style={styles.empty}>No active projects yet.</div>
+      {projects.length === 0 ? (
+        <div style={styles.empty}>No projects yet.</div>
       ) : (
-        visible.map((p, i) => (
+        projects.map((p, i) => (
           <div key={`${p.name}-${i}`} style={styles.card}>
             <div style={styles.cardTop}>
               <span style={styles.projectName}>{p.name}</span>
-              <span style={badgeStyle(p.status)}>{p.status}</span>
+              <button
+                type="button"
+                style={badgeStyle(p.status)}
+                title={`Change to ${statusLabel(nextStatus[p.status])}`}
+                aria-label={`${p.name}: ${statusLabel(p.status)}. Change to ${statusLabel(nextStatus[p.status])}`}
+                onClick={() => cycleStatus(p, i)}
+              >
+                {statusLabel(p.status)}
+              </button>
             </div>
             {p.next_step && <div style={styles.nextStep}>{p.next_step}</div>}
             <div style={styles.actions}>
