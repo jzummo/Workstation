@@ -2,24 +2,16 @@
 
 ## Project structure
 
-- `dashboard.py` serves the browser pages and local API. Keep new routes on the explicit allowlist.
-- `storage.py` owns JSON validation and atomic saves. `timer_core.py` splits sessions at local midnight.
-- `templates/` contains page markup. `static/` contains shared styles, the request helper and page scripts.
-- `widget/dashboard.jsx` is the Übersicht client. Keep its state and write requests compatible with the browser.
-- `examples/` generates fictional data. Keep personal data and backups outside commits.
+Workstation is a standalone SwiftUI app. Keep launch, navigation and shared state in `macos/Workstation.swift`. Project cards and editing live in `macos/Projects.swift`. Timer, activity and task views are in `macos/Activity.swift`. Keep persistence, date calculations and validation in `macos/Models.swift`.
 
-## Development
+## Build and test
 
-Run `python3 dashboard.py` from the repository root. The server listens on loopback port 8765. Use `--port` and `--data-dir` for isolated development. No build step is required.
+Use `make build` to compile and sign a local app in `build/`. Run `make test` for isolated model tests and `make run` for manual checks. The app reads the current user's Application Support folder. Avoid modifying personal records while testing. Use a separate account for manual checks with fictional projects.
 
-## Style
+## Style and compatibility
 
-Use four spaces, snake_case functions and uppercase constants in Python. Use two spaces, camelCase and semicolons in JavaScript and JSX. Keep the runtime dependency-free. Use UTF-8 and two-space indentation for JSON.
+Use four spaces in Swift, UpperCamelCase for types and lowerCamelCase for functions and local variables. Preserve existing JSON keys, including `next_step`, `obsidian_uri` and `running_since`. Keep the stored status `Done` compatible with the Complete label. Write files atomically and preserve unreadable data.
 
-## Testing
+## Contributions
 
-Run `python3 -m unittest discover -s tests`. Name new files `tests/test_*.py` and methods `test_*`. Mock application launches and use temporary directories. Check browser scripts with `node --check`. See [CONTRIBUTING.md](CONTRIBUTING.md) for manual checks.
-
-## Pull requests
-
-Use short imperative subjects. Describe the change, relevant issues and verification steps. Include fictional screenshots for visible changes. Preserve loopback binding and request validation when editing server behavior.
+Add tests in `tests/ModelTests.swift` for persistence and timer changes. Use examples from `examples/` when testing project imports. Avoid committing private paths, generated app bundles or real records. Use concise imperative commit subjects. Describe the behavior, checks and related issues in pull requests. Include screenshots with fictional data for visual changes.

@@ -1,10 +1,7 @@
 # Contributing to Workstation
 
-Use Python 3.10 or newer. No package installation is necessary.
+Build with `make build` and run `make test` on macOS. The tests use fictional fixtures and temporary files. Use `make run` for manual checks. This opens the same data folder as an installed copy, so quit any running copy first.
 
-- Run `python3 -m unittest discover -s tests` from the repository root. Tests bind temporary loopback ports and use isolated files.
-- Run `for file in static/*.js; do node --check "$file" || exit 1; done` with Node.js to check browser script syntax.
-- Start a separate instance with `python3 dashboard.py --port 8766 --data-dir "$(mktemp -d)"`. Try editing a project, checking a task and stopping a timer. Restart with the same directory to check persistence.
-- For widget changes, test in Übersicht with the same port. Confirm task and timer actions reach the browser after refreshing.
+Check project creation and editing, clickable status badges, optional shortcuts, tasks and the timer. Quit and reopen the app to confirm persistence. For visual changes include screenshots made with fictional records.
 
-Use imperative commit subjects such as `Handle sessions across midnight`. Explain the user-visible change, link relevant issues and list your checks in the pull request. Include screenshots with fictional data for visual changes. Keep real records and local configuration out of commits.
+Keep commits focused and use short imperative subjects. Describe the user-visible change, linked issues and checks in each pull request. Exclude local records and generated bundles.

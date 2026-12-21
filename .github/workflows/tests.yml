@@ -3,15 +3,10 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python: ["3.10", "3.14"]
+  macos:
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python }}
-      - run: python -m unittest discover -s tests
-      - run: for file in static/*.js; do node --check "$file" || exit 1; done
+      - run: make test
+      - run: make build
+      - run: codesign --verify --strict build/Workstation.app
