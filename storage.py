@@ -6,8 +6,20 @@ import tempfile
 import time
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 FILES = {"projects": "projects.json", "todos": "todos.json", "timer": "timelog.json"}
+
+
+def valid_webpage(url):
+    if not url or "\\" in url or any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in url):
+        return False
+    try:
+        parts = urlsplit(url)
+        return (parts.scheme in ("http", "https") and bool(parts.hostname)
+                and parts.username is None and parts.port != 0)
+    except ValueError:
+        return False
 
 
 def valid(key, data):
@@ -34,6 +46,8 @@ def valid(key, data):
         if not item.get("name", "").strip() or item.get("status") not in ("Active", "Paused", "Done"):
             return False
         if not item.get("path", "").startswith("/"):
+            return False
+        if item.get("webpage") and not valid_webpage(item["webpage"]):
             return False
         uri = item.get("obsidian_uri")
         if uri and not uri.startswith("obsidian://open?"):

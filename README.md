@@ -25,7 +25,7 @@ Keep Terminal open while you work. Press **Ctrl+C** to shut down the server. Sto
 
 ## A typical session
 
-1. **Projects** — Click a status badge to cycle through **Active → Paused → Complete → Active**. Each click saves immediately. Open a folder in Finder, VS Code or Terminal. Add an optional `obsidian://open?...` link to jump to notes.
+1. **Projects** — Click a status badge to cycle through **Active → Paused → Complete → Active**. Each click saves immediately. Open a folder in Finder, VS Code or Terminal. **Open in Claude** requests a Claude Desktop Code session for the saved folder. Add an HTTP or HTTPS URL under **Edit → Webpage** to show **Open in Webpage**, which uses your default browser. Clear the field to hide it. Add an optional `obsidian://open?...` link to jump to notes.
 2. **Timer** — Start a session and stop it when you finish. Sessions that cross midnight count toward both days.
 3. **To-Do List** — Check off finished tasks, then update the project's next action before switching context.
 

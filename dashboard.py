@@ -6,8 +6,9 @@ import subprocess
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from urllib.parse import quote
 
-from storage import FILES, Store
+from storage import FILES, Store, valid_webpage
 from timer_core import add_interval
 
 ROOT = Path(__file__).resolve().parent
@@ -34,6 +35,16 @@ def launch(projects, body):
     project = projects[index]
     if app == "obsidian" and project.get("obsidian_uri"):
         args = [project["obsidian_uri"]]
+    elif app == "webpage":
+        url = project.get("webpage", "")
+        if not valid_webpage(url):
+            raise ValueError("Add a valid HTTP or HTTPS webpage in Edit first.")
+        args = [url]
+    elif app == "claude":
+        if not Path(project["path"]).is_dir():
+            raise ValueError("Check the project folder in Edit before opening Claude.")
+        folder = quote(project["path"], safe="")
+        args = ["-a", "Claude", f"claude://code/new?folder={folder}"]
     elif app in APPS and Path(project["path"]).is_dir():
         args = [*APPS[app], project["path"]]
     else:

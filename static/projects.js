@@ -24,6 +24,8 @@ function render() {
         <button onclick="openTarget('finder', ${i})">Finder</button>
         <button onclick="openTarget('vscode', ${i})">VS Code</button>
         <button onclick="openTarget('terminal', ${i})">Terminal</button>
+        <button onclick="openTarget('claude', ${i})">Open in Claude</button>
+        ${p.webpage ? `<button onclick="openTarget('webpage', ${i})">Open in Webpage</button>` : ""}
         ${p.obsidian_uri ? `<button onclick="openTarget('obsidian', ${i})">Obsidian</button>` : ""}
       </div>
       <div class="manage-row">
@@ -65,21 +67,41 @@ async function openTarget(app, i) {
 function openModal(i = -1) {
   document.getElementById("editIndex").value = i;
   const p = i >= 0 ? projects[i] : { name: "", status: "Active", next_step: "", path: "", obsidian_uri: "" };
-  for (const k of ["name", "status", "next_step", "path", "obsidian_uri"]) {
+  for (const k of ["name", "status", "next_step", "path", "obsidian_uri", "webpage"]) {
     document.getElementById(k).value = p[k] || "";
   }
+  webpage.setCustomValidity("");
   modal.showModal();
 }
 
-document.getElementById("form").addEventListener("submit", async () => {
+const webpage = document.getElementById("webpage");
+webpage.addEventListener("input", () => webpage.setCustomValidity(""));
+
+document.getElementById("form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const link = webpage.value.trim();
+  if (link) {
+    try {
+      const url = new URL(link);
+      if (!/^https?:\/\//i.test(link) || /[\s\\]/.test(link) || url.username || url.password || url.port === "0") {
+        throw new Error();
+      }
+    } catch {
+      webpage.setCustomValidity("Enter an http:// or https:// URL without credentials.");
+      webpage.reportValidity();
+      return;
+    }
+  }
   const i = parseInt(document.getElementById("editIndex").value, 10);
   const val = id => document.getElementById(id).value;
   const item = {
     name: val("name"), status: val("status"), next_step: val("next_step"),
-    path: val("path"), obsidian_uri: val("obsidian_uri")
+    path: val("path"), obsidian_uri: val("obsidian_uri"), webpage: link
   };
-  if (i >= 0) projects[i] = item; else projects.unshift(item);
-  await save();
+  const updated = projects.slice();
+  if (i >= 0) updated[i] = item; else updated.unshift(item);
+  await save(updated);
+  modal.close();
 });
 
 async function del(i) {
@@ -88,12 +110,13 @@ async function del(i) {
   await save();
 }
 
-async function save() {
+async function save(updated = projects) {
   await request("/api/projects", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(projects)
+    body: JSON.stringify(updated)
   });
+  projects = updated;
   render();
 }
 

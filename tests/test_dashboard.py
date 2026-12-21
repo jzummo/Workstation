@@ -52,6 +52,35 @@ class StorageTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             launch(projects, {"index": -1, "app": "finder"})
 
+    @patch("dashboard.subprocess.run")
+    def test_webpage(self, run):
+        project = {"name": "Sample", "status": "Active", "path": "/missing"}
+        action = {"index": 0, "app": "webpage"}
+        with self.assertRaises(ValueError):
+            launch([project], action)
+        for url in ("file:///tmp", "javascript:alert(1)", "https://", "http://a:bad", "https://user@example.org"):
+            with self.assertRaises(ValueError):
+                self.store.write("projects", [dict(project, webpage=url)])
+        run.assert_not_called()
+        url = "https://example.com/path?a=1&b=2#details"
+        self.store.write("projects", [dict(project, webpage=url)])
+        launch(self.store.read("projects"), action)
+        run.assert_called_once_with(["/usr/bin/open", url], check=True)
+        self.store.write("projects", [dict(project, webpage="")])
+
+    @patch("dashboard.subprocess.run")
+    def test_claude(self, run):
+        from urllib.parse import parse_qs, urlsplit
+
+        folder = self.folder / "Demo & Test #1"
+        folder.mkdir()
+        launch([{"path": str(folder)}], {"index": 0, "app": "claude"})
+        command = run.call_args.args[0]
+        self.assertEqual(command[:-1], ["/usr/bin/open", "-a", "Claude"])
+        self.assertTrue(command[-1].startswith("claude://code/new?"))
+        self.assertEqual(parse_qs(urlsplit(command[-1]).query), {"folder": [str(folder)]})
+
+
 
 class WebTests(unittest.TestCase):
     def setUp(self):
